@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArchivioMD Verifier</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:   #16a34a;
+      --yellow:  #d97706;
+      --red:     #dc2626;
+      --grey:    #6b7280;
+      --blue:    #2563eb;
+      --bg:      #0f172a;
+      --surface: #1e293b;
+      --border:  #334155;
+      --text:    #f1f5f9;
+      --muted:   #94a3b8;
+      --radius:  8px;
+    }
+
+    body {
+      width: 380px;
+      min-height: 200px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* ── Header ──────────────────────────────────────────────────────── */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-logo {
+      width: 28px; height: 28px;
+      background: var(--blue);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+
+    .header-title { font-weight: 600; font-size: 14px; }
+    .header-url   { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
+
+    /* ── Status banner ───────────────────────────────────────────────── */
+    .status-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-icon {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+      font-weight: 700;
+    }
+    .status-icon.green  { background: rgba(22,163,74,.2);  color: var(--green); }
+    .status-icon.yellow { background: rgba(217,119,6,.2);  color: var(--yellow); }
+    .status-icon.red    { background: rgba(220,38,38,.2);  color: var(--red); }
+    .status-icon.grey   { background: rgba(107,114,128,.15); color: var(--grey); }
+    .status-icon.loading { background: rgba(99,102,241,.2); color: #818cf8; }
+
+    .status-label { font-weight: 700; font-size: 15px; }
+    .status-label.green  { color: var(--green); }
+    .status-label.yellow { color: var(--yellow); }
+    .status-label.red    { color: var(--red); }
+    .status-label.grey   { color: var(--grey); }
+    .status-label.loading { color: #818cf8; }
+
+    .status-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+    /* ── Body ────────────────────────────────────────────────────────── */
+    .body { padding: 0 0 4px; }
+
+    /* ── Section ─────────────────────────────────────────────────────── */
+    .section {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section:last-child { border-bottom: none; }
+
+    .section-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* ── Row items ───────────────────────────────────────────────────── */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .row-label { color: var(--muted); font-size: 12px; }
+    .row-value { font-size: 12px; font-weight: 500; text-align: right; word-break: break-all; }
+
+    /* ── Pill badges ─────────────────────────────────────────────────── */
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px; font-weight: 600;
+    }
+    .pill.green  { background: rgba(22,163,74,.15);  color: #4ade80; }
+    .pill.yellow { background: rgba(217,119,6,.15);  color: #fbbf24; }
+    .pill.red    { background: rgba(220,38,38,.15);  color: #f87171; }
+    .pill.grey   { background: rgba(107,114,128,.12); color: var(--muted); }
+    .pill.blue   { background: rgba(37,99,235,.15);   color: #60a5fa; }
+
+    /* ── Algorithm chips ─────────────────────────────────────────────── */
+    .algo-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: #a5b4fc;
+    }
+
+    /* ── Hash display ────────────────────────────────────────────────── */
+    .hash-display {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      word-break: break-all;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 8px;
+      margin-top: 4px;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .hash-display:hover { border-color: #475569; }
+    .hash-display .copy-hint { font-size: 9.5px; color: #475569; float: right; }
+
+    /* ── Feature grid ────────────────────────────────────────────────── */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .feature-cell {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-align: center;
+    }
+    .feature-cell.active  { border-color: #1d4ed8; background: rgba(29,78,216,.08); }
+    .feature-cell.passive { opacity: .45; }
+
+    .feature-cell .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+    }
+    .feature-cell.active  .dot { background: #60a5fa; }
+    .feature-cell.passive .dot { background: #475569; }
+
+    .feature-cell .name { font-size: 9.5px; color: var(--muted); }
+
+    /* ── Buttons ─────────────────────────────────────────────────────── */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px 12px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 7px 12px;
+      border-radius: var(--radius);
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover   { opacity: .85; }
+    .btn:active  { transform: scale(.97); }
+    .btn.primary { background: var(--blue); color: #fff; }
+    .btn.ghost   { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ── Expander ────────────────────────────────────────────────────── */
+    .expander { overflow: hidden; }
+    .expander-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11.5px;
+      padding: 8px 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--border);
+    }
+    .expander-toggle:hover { color: var(--text); }
+    .expander-toggle .arrow { transition: transform .2s; }
+    .expander-toggle.open .arrow { transform: rotate(180deg); }
+    .expander-body { display: none; }
+    .expander-body.open { display: block; }
+
+    /* ── Rekor panel ─────────────────────────────────────────────────── */
+    .rekor-panel {
+      margin: 4px 0 0;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+    .rekor-loading { color: var(--muted); font-style: italic; }
+
+    /* ── Link ────────────────────────────────────────────────────────── */
+    a.ext-link {
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 11.5px;
+    }
+    a.ext-link:hover { text-decoration: underline; }
+
+    /* ── Not-detected state ──────────────────────────────────────────── */
+    .empty-state {
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 32px; margin-bottom: 10px; }
+    .empty-state .title { font-weight: 600; font-size: 14px; color: var(--text); margin-bottom: 4px; }
+
+    /* ── Spinner ─────────────────────────────────────────────────────── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      display: inline-block;
+      width: 12px; height: 12px;
+      border: 2px solid rgba(255,255,255,.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    /* ── Issue list ──────────────────────────────────────────────────── */
+    .issue { display: flex; gap: 6px; padding: 4px 0; color: #fca5a5; font-size: 12px; }
+    .issue::before { content: '⚠'; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">🔐</div>
+  <div>
+    <div class="header-title">ArchivioMD Verifier</div>
+    <div class="header-url" id="headerUrl">—</div>
+  </div>
+</div>
+
+<!-- Loaded dynamically by popup.js -->
+<div id="app"></div>
+
+<script src="../verify/openpgp.min.js"></script>
+<script src="../verify/verify.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

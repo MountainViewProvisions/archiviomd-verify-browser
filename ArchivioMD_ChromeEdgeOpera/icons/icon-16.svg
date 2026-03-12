@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <rect width="16" height="16" rx="3.52" fill="#0f172a"/>
+  <circle cx="8.0" cy="8.0" r="5.6" fill="#2563eb" opacity="0.2"/>
+  <text x="8.0" y="11.04" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.0" font-weight="700" fill="#2563eb">✓</text>
+</svg>
