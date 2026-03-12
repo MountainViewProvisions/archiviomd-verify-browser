@@ -126,9 +126,7 @@ No data about your browsing is sent to ArchivioMD or any third party.
 
 ---
 
-## License
 
-[Add your license here]
 
 ---
 
