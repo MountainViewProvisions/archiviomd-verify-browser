@@ -1,4 +1,6 @@
 # ArchivioMD Verifier
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FMountainViewProvisions%2Farchiviomd-verify-browser.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2FMountainViewProvisions%2Farchiviomd-verify-browser?ref=badge_shield)
+
 
 A browser extension that verifies the cryptographic integrity of [ArchivioMD](https://mountainviewprovisions.com/ArchivioMD)-powered posts — checking digital signatures, content hashes, and external transparency log anchors in real time.
 
@@ -134,3 +136,7 @@ No data about your browsing is sent to ArchivioMD or any third party.
 
 - Website: [https://mountainviewprovisions.com/ArchivioMD](https://mountainviewprovisions.com/ArchivioMD)
 - Rekor transparency log: [https://rekor.sigstore.dev](https://rekor.sigstore.dev)
+
+
+## License
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FMountainViewProvisions%2Farchiviomd-verify-browser.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2FMountainViewProvisions%2Farchiviomd-verify-browser?ref=badge_large)
